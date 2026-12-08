@@ -107,9 +107,6 @@ func GetStagedPatch() (string, error) {
 	return string(output), nil
 }
 
-// GetRangePatch returns the diff of changes introduced by headRef relative to
-// the merge base of baseRef and headRef. This is useful for scanning a PR or
-// push without rescanning the repository's entire history.
 func GetRangePatch(repoPath, baseRef, headRef string) (string, error) {
 	gitPath, err := exec.LookPath("git")
 	if err != nil {

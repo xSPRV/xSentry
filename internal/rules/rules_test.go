@@ -40,7 +40,8 @@ func TestLoadDefaultRulesMatchesExample(t *testing.T) {
 		if defaultRule.CompiledRegex == nil || exampleRule.CompiledRegex == nil {
 			t.Errorf("rule %q was not compiled", defaultRule.Name)
 		}
-		if defaultRule.Name != exampleRule.Name ||
+		if defaultRule.ID != exampleRule.ID ||
+			defaultRule.Name != exampleRule.Name ||
 			defaultRule.Regex != exampleRule.Regex ||
 			!reflect.DeepEqual(defaultRule.Keywords, exampleRule.Keywords) ||
 			!reflect.DeepEqual(defaultRule.ContextKeywords, exampleRule.ContextKeywords) ||

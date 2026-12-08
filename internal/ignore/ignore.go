@@ -67,8 +67,6 @@ func (i *Ignorer) IsRuleIgnored(ruleName string) bool {
 	return i.ignoredRules[ruleName]
 }
 
-// IsFindingIgnored checks an exact historical finding exception. A non-empty
-// commit hash is required so these entries never suppress staged or range scans.
 func (i *Ignorer) IsFindingIgnored(ruleName, file string, line int, commit string) bool {
 	if commit == "" {
 		return false

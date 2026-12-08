@@ -20,7 +20,6 @@ var (
 	colorEnabled bool
 )
 
-// Configure selects automatic, always-on, or disabled color output.
 func Configure(mode string) error {
 	switch mode {
 	case "auto":

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
@@ -11,8 +12,12 @@ import (
 	"github.com/Dokuqui/xSentry/internal/scanner"
 )
 
-func ReportFindings(findings []scanner.Finding, reportUrl string) error {
-	printToConsole(findings)
+func ReportFindings(findings []scanner.Finding, reportUrl string, jsonOutput io.Writer) error {
+	if jsonOutput == nil {
+		printToConsole(findings)
+	} else if err := writeJSON(jsonOutput, findings); err != nil {
+		return fmt.Errorf("failed to write JSON report: %w", err)
+	}
 
 	if reportUrl != "" && len(findings) > 0 {
 		console.Progress("Sending findings report")
@@ -22,6 +27,26 @@ func ReportFindings(findings []scanner.Finding, reportUrl string) error {
 		console.Success("Findings report sent")
 	}
 	return nil
+}
+
+func writeJSON(output io.Writer, findings []scanner.Finding) error {
+	type finding struct {
+		scanner.Finding
+		RuleID string `json:"rule_id"`
+	}
+	report := struct {
+		SchemaVersion int       `json:"schema_version"`
+		Count         int       `json:"count"`
+		Findings      []finding `json:"findings"`
+	}{
+		SchemaVersion: 1,
+		Count:         len(findings),
+		Findings:      make([]finding, 0, len(findings)),
+	}
+	for _, result := range findings {
+		report.Findings = append(report.Findings, finding{Finding: result, RuleID: result.RuleID})
+	}
+	return json.NewEncoder(output).Encode(report)
 }
 
 func printToConsole(findings []scanner.Finding) {

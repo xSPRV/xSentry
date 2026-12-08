@@ -108,6 +108,7 @@ cat config.yaml | ./xSentry
 | `-rules` | Path to a custom TOML rules file. | Built-in rules |
 | `-ignore` | Path to the rule ignore file. | `.xSentry-ignore` |
 | `-report-url` | POST findings as JSON to this URL. | `""` |
+| `-format` | Scan output format: `text` or `json`. | `text` |
 | `-color` | Color output: `auto`, `always`, or `never`. | `auto` |
 
 `-base` cannot be combined with `--scan-history`. The ignore file path and any path supplied with `-rules` are
@@ -271,6 +272,23 @@ steps:
 ```
 
 ### Reporting to Dashboard
+
+Use `-format=json` to write a report to stdout for scripts or CI:
+
+```bash
+./xSentry --scan-staged -format=json > xsentry-report.json
+```
+
+Progress and errors go to stderr. Completed scans emit one report, even when they find nothing:
+
+```json
+{"schema_version":1,"count":0,"findings":[]}
+```
+
+Each finding contains `rule_id`, `file`, `line`, and `details`, plus `commit` when available. Reports omit matched
+credential values. Built-in rules have fixed IDs. For custom rules, set a unique `id` to keep it stable across rule
+renames. Rules without an explicit ID use their name. Scan exit codes still apply, including exit code 1 when the
+report contains findings.
 
 If you use a central security dashboard, use `-report-url` to POST findings as JSON. xSentry sends a report only when
 it finds something; the payload contains a `count` and a `findings` array.

@@ -29,6 +29,7 @@ func TestAWSKeyLocation(t *testing.T) {
 	}
 
 	want := Finding{
+		RuleID:  "aws-access-key-id",
 		File:    "config.go",
 		Line:    11,
 		Details: "AWS Access Key ID",
@@ -96,8 +97,6 @@ func TestGoSumPathExclusion(t *testing.T) {
 		t.Fatalf("test checksum length = %d, want 43", len(checksum))
 	}
 
-	// Verify the sample would match the heuristic outside go.sum, so this test
-	// specifically protects the path exclusion rather than the rule itself.
 	configFindings, err := ScanPatch(addedLinePatch("config.txt", "secret_key = \""+checksum+"=\""), loadedRules, emptyIgnorer(t))
 	if err != nil {
 		t.Fatalf("ScanPatch(config.txt) error = %v", err)
@@ -160,7 +159,7 @@ func TestScanPatchForCommitIncludesCommitHash(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ScanPatchForCommit() error = %v", err)
 	}
-	if !containsFinding(findings, Finding{File: "config.go", Line: 1, Details: "AWS Access Key ID", Commit: commit}) {
+	if !containsFinding(findings, Finding{RuleID: "aws-access-key-id", File: "config.go", Line: 1, Details: "AWS Access Key ID", Commit: commit}) {
 		t.Fatalf("ScanPatchForCommit() findings = %#v, want finding with commit %q", findings, commit)
 	}
 }
@@ -181,7 +180,6 @@ func TestHistoricalFindingAllowlistIsExact(t *testing.T) {
 		{47, awsKeySourceLine(""), "AWS Access Key ID"},
 		{82, awsKeySourceLine(""), "AWS Access Key ID"},
 		{91, joinParts("func ", "TestScanPatchExcludesGoSumFrom", "Base64KeyRule(t *testing.T) {"), "Base64-Encoded 32-byte Key"},
-		// Keep the synthetic line detectable with the current context filter so this tests the exception.
 		{93, `checksum := "` + highEntropyBase64Sample() + `=" // key fixture`, "Base64-Encoded 32-byte Key"},
 		{121, awsKeySourceLine(""), "AWS Access Key ID"},
 	}
