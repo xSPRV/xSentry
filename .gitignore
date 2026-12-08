@@ -4,3 +4,4 @@ custom.rules.toml
 empty.ignore
 xSentry
 .archify/
+/xsentry.sarif

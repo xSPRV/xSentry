@@ -12,11 +12,20 @@ import (
 	"github.com/Dokuqui/xSentry/internal/scanner"
 )
 
-func ReportFindings(findings []scanner.Finding, reportUrl string, jsonOutput io.Writer) error {
-	if jsonOutput == nil {
+func ReportFindings(findings []scanner.Finding, reportUrl, format string, output io.Writer) error {
+	var err error
+	switch format {
+	case "text":
 		printToConsole(findings)
-	} else if err := writeJSON(jsonOutput, findings); err != nil {
-		return fmt.Errorf("failed to write JSON report: %w", err)
+	case "json":
+		err = writeJSON(output, findings)
+	case "sarif":
+		err = writeSARIF(output, findings)
+	default:
+		return fmt.Errorf("unsupported report format %q", format)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to write %s report: %w", format, err)
 	}
 
 	if reportUrl != "" && len(findings) > 0 {

@@ -27,20 +27,18 @@ func main() {
 	installHook := flag.Bool("install-hook", false, "Install the xSentry pre-commit hook")
 	scanStaged := flag.Bool("scan-staged", false, "Run in pre-commit hook mode (scans staged files)")
 	reportURL := flag.String("report-url", "", "URL to POST JSON findings to")
-	format := flag.String("format", "text", "Scan output format: text or json")
+	format := flag.String("format", "text", "Scan output format: text, json, or sarif")
 	colorMode := flag.String("color", "auto", "Color output: auto, always, or never")
 	flag.Parse()
-	var jsonOutput io.Writer
 	switch *format {
 	case "text":
-	case "json":
+	case "json", "sarif":
 		if *installHook {
-			console.Error("-format=json is only available for scans")
+			console.Error(fmt.Sprintf("-format=%s is only available for scans", *format))
 			os.Exit(2)
 		}
-		jsonOutput = os.Stdout
 	default:
-		console.Error(fmt.Sprintf("Invalid output format %q (use text or json)", *format))
+		console.Error(fmt.Sprintf("Invalid output format %q (use text, json, or sarif)", *format))
 		os.Exit(2)
 	}
 	if err := console.Configure(*colorMode); err != nil {
@@ -204,7 +202,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	if err := reporter.ReportFindings(allFindings, *reportURL, jsonOutput); err != nil {
+	if err := reporter.ReportFindings(allFindings, *reportURL, *format, os.Stdout); err != nil {
 		console.Error("Could not report findings: " + err.Error())
 		os.Exit(2)
 	}
