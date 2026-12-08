@@ -16,6 +16,7 @@ const ignoreComment = "xSentry-ignore"
 var hunkHeaderRegex = regexp.MustCompile(`^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@`)
 
 type Finding struct {
+	RuleID  string `json:"-"`
 	File    string `json:"file"`
 	Line    int    `json:"line"`
 	Details string `json:"details"`
@@ -84,6 +85,7 @@ func ScanPatchForCommit(patchString string, loadedRules []rules.Rule, ign *ignor
 						entropy := calculateShannonEntropy(candidate)
 						if entropy > rule.Entropy {
 							findings = append(findings, Finding{
+								RuleID:  rule.ID,
 								File:    currentFile,
 								Line:    currentLineNumber,
 								Details: fmt.Sprintf("%s (Entropy: %.2f)", rule.Name, entropy),
@@ -93,6 +95,7 @@ func ScanPatchForCommit(patchString string, loadedRules []rules.Rule, ign *ignor
 					}
 				} else {
 					findings = append(findings, Finding{
+						RuleID:  rule.ID,
 						File:    currentFile,
 						Line:    currentLineNumber,
 						Details: rule.Name,

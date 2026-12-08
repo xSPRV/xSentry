@@ -2,16 +2,19 @@
 # AWS
 ###################################################
 [[rules]]
+id = "aws-access-key-id"
 name = "AWS Access Key ID"
 regex = '''(?i)AKIA[0-9A-Z]{16}'''
 keywords = ["AKIA"]
 
 [[rules]]
+id = "aws-secret-access-key"
 name = "AWS Secret Access Key"
 regex = '''(?i)aws.{0,20}(secret|access)?.{0,20}key["']?\s*[:=]\s*["']?[A-Za-z0-9/+=]{40}'''
 keywords = ["aws", "secret"]
 
 [[rules]]
+id = "aws-session-token"
 name = "AWS Session Token"
 regex = '''(?i)aws(.{0,20})?session(.{0,20})?token["']?[:= ]["']?[A-Za-z0-9/+=]{16,}'''
 keywords = ["session token"]
@@ -20,16 +23,19 @@ keywords = ["session token"]
 # Google Cloud
 ###################################################
 [[rules]]
+id = "gcp-api-key"
 name = "GCP API Key"
 regex = '''(?i)AIza[0-9A-Za-z\-_]{35}'''
 keywords = ["AIza"]
 
 [[rules]]
+id = "google-oauth-client-secret"
 name = "Google OAuth Client Secret"
 regex = '''(?i)client_secret["']?\s*[:=]\s*["'][A-Za-z0-9-_]{24,}["']'''
 keywords = ["client_secret"]
 
 [[rules]]
+id = "google-service-account-key-file"
 name = "Google Service Account Key File"
 regex = '''(?i)"type":\s*"service_account"'''
 keywords = ["service_account"]
@@ -38,11 +44,13 @@ keywords = ["service_account"]
 # Azure
 ###################################################
 [[rules]]
+id = "azure-storage-account-key"
 name = "Azure Storage Account Key"
 regex = '''(?i)azure(.{0,20})?(account|storage).{0,20}key(.{0,20})?[A-Za-z0-9+/]{43}=?'''
 keywords = ["azure"]
 
 [[rules]]
+id = "azure-connection-string"
 name = "Azure Connection String"
 regex = '''(?i)(DefaultEndpointsProtocol|AccountName|AccountKey|BlobEndpoint)=.{10,}'''
 keywords = ["AccountKey"]
@@ -51,26 +59,31 @@ keywords = ["AccountKey"]
 # GitHub, GitLab, Bitbucket
 ###################################################
 [[rules]]
+id = "github-pat"
 name = "GitHub PAT"
 regex = '''(?i)ghp_[A-Za-z0-9]{36}'''
 keywords = ["ghp_"]
 
 [[rules]]
+id = "github-oauth"
 name = "GitHub OAuth"
 regex = '''(?i)gho_[A-Za-z0-9]{36}'''
 keywords = ["gho_"]
 
 [[rules]]
+id = "github-refresh-token"
 name = "GitHub Refresh Token"
 regex = '''(?i)ghr_[A-Za-z0-9]{36}'''
 keywords = ["ghr_"]
 
 [[rules]]
+id = "gitlab-personal-access-token"
 name = "GitLab Personal Access Token"
 regex = '''(?i)glpat-[A-Za-z0-9\-_]{20,}'''
 keywords = ["glpat"]
 
 [[rules]]
+id = "bitbucket-app-password"
 name = "Bitbucket App Password"
 regex = '''(?i)bitbucket.*app.*password.*["'][A-Za-z0-9-_]{8,}["']'''
 keywords = ["bitbucket"]
@@ -79,21 +92,25 @@ keywords = ["bitbucket"]
 # OAuth & Identity
 ###################################################
 [[rules]]
+id = "oauth-access-token"
 name = "OAuth Access Token"
 regex = '''(?i)ya29\.[0-9A-Za-z\-_]{30,}'''
 keywords = ["ya29"]
 
 [[rules]]
+id = "microsoft-graph-token"
 name = "Microsoft Graph Token"
 regex = '''(?i)\bEw[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+'''
 keywords = ["microsoft"]
 
 [[rules]]
+id = "slack-token"
 name = "Slack Token"
 regex = '''(?i)xox[baprs]-[A-Za-z0-9\-]{10,50}'''
 keywords = ["xox"]
 
 [[rules]]
+id = "discord-bot-token"
 name = "Discord Bot Token"
 regex = '''(?i)[A-Za-z0-9]{24}\.[A-Za-z0-9_\-]{6}\.[A-Za-z0-9_\-]{27}'''
 keywords = ["discord"]
@@ -102,16 +119,19 @@ keywords = ["discord"]
 # Payment Providers
 ###################################################
 [[rules]]
+id = "stripe-secret-key"
 name = "Stripe Secret Key"
 regex = '''(?i)sk_(live|test)_[A-Za-z0-9]{24}'''
 keywords = ["sk_live", "sk_test"]
 
 [[rules]]
+id = "stripe-restricted-key"
 name = "Stripe Restricted Key"
 regex = '''(?i)rk_(live|test)_[A-Za-z0-9]{24}'''
 keywords = ["rk_live"]
 
 [[rules]]
+id = "paypal-client-secret"
 name = "PayPal Client Secret"
 regex = '''(?i)[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}'''
 keywords = ["paypal"]
@@ -120,21 +140,25 @@ keywords = ["paypal"]
 # Database URLs
 ###################################################
 [[rules]]
+id = "postgresql-connection-string"
 name = "PostgreSQL Connection String"
 regex = '''(?i)postgres:\/\/[^:\s]+:[^@\s]+@[^:\s]+:[0-9]+\/[A-Za-z0-9_-]+'''
 keywords = ["postgres://"]
 
 [[rules]]
+id = "mysql-connection-string"
 name = "MySQL Connection String"
 regex = '''(?i)mysql:\/\/[^:\s]+:[^@\s]+@[^:\s]+\/[A-Za-z0-9_-]+'''
 keywords = ["mysql://"]
 
 [[rules]]
+id = "mongodb-connection-string"
 name = "MongoDB Connection String"
 regex = '''(?i)mongodb(\+srv)?:\/\/[^:\s]+:[^@\s]+@[^\/]+\/[^\s]+'''
 keywords = ["mongodb"]
 
 [[rules]]
+id = "redis-connection-string"
 name = "Redis Connection String"
 regex = '''(?i)redis:\/\/[^:\s]+:[^@\s]+@[^:\s]+:[0-9]+'''
 keywords = ["redis://"]
@@ -143,24 +167,28 @@ keywords = ["redis://"]
 # Private Keys
 ###################################################
 [[rules]]
+id = "rsa-private-key"
 name = "RSA Private Key"
 regex = '''(?i)-----BEGIN RSA PRIVATE KEY-----'''
 keywords = ["PRIVATE"]
 exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rules\.toml$']
 
 [[rules]]
+id = "openssh-private-key"
 name = "OpenSSH Private Key"
 regex = '''(?i)-----BEGIN OPENSSH PRIVATE KEY-----'''
 keywords = ["OPENSSH"]
 exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rules\.toml$']
 
 [[rules]]
+id = "dsa-private-key"
 name = "DSA Private Key"
 regex = '''(?i)-----BEGIN DSA PRIVATE KEY-----'''
 keywords = ["DSA"]
 exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rules\.toml$']
 
 [[rules]]
+id = "ec-private-key"
 name = "EC Private Key"
 regex = '''(?i)-----BEGIN EC PRIVATE KEY-----'''
 keywords = ["EC PRIVATE KEY"]
@@ -170,11 +198,13 @@ exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rule
 # Generic Tokens & Secrets
 ###################################################
 [[rules]]
+id = "bearer-token"
 name = "Bearer Token"
 regex = '''(?i)bearer[\s"']+([A-Za-z0-9\.\-_]{20,})'''
 keywords = ["bearer"]
 
 [[rules]]
+id = "generic-api-key"
 name = "Generic API Key"
 regex = '''(?i)(api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token)\s*[:=]\s*["']?([A-Za-z0-9_\-]{16,})["']?'''
 keywords = ["key", "api", "token", "secret"]
@@ -182,6 +212,7 @@ entropy = 3.5
 secret_group = 2
 
 [[rules]]
+id = "jwt-token"
 name = "JWT Token"
 regex = '''(?i)eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9._-]{10,}\.[A-Za-z0-9._-]{10,}'''
 keywords = ["jwt"]
@@ -190,11 +221,13 @@ keywords = ["jwt"]
 # Password Heuristics
 ###################################################
 [[rules]]
+id = "hardcoded-password"
 name = "Hardcoded Password"
 regex = '''(?i)(password|passwd|pwd)["']?\s*[:=]\s*["']?[^$"'{\s\[(d][^(\n]{5,100}["']?'''
 keywords = ["password"]
 
 [[rules]]
+id = "username-password-combo"
 name = "Username + Password Combo"
 regex = '''(?i)(user(name)?|login)[^A-Za-z0-9]{0,10}[A-Za-z0-9._-]{3,30}[^A-Za-z0-9]{1,5}(pass(word)?|pwd)[^A-Za-z0-9]{0,10}[^\s"']{6,100}'''
 keywords = ["password"]
@@ -203,6 +236,7 @@ keywords = ["password"]
 # Certificate and Cryptographic Material
 ###################################################
 [[rules]]
+id = "base64-encoded-32-byte-key"
 name = "Base64-Encoded 32-byte Key"
 regex = '''(?i)\b[A-Za-z0-9+/]{43}=?\b'''
 keywords = ["key"]
@@ -214,6 +248,7 @@ entropy = 4.0
 exclude_paths = ['(^|/)go\.sum$']
 
 [[rules]]
+id = "pkcs8-private-key"
 name = "PKCS8 Private Key"
 regex = '''(?i)-----BEGIN PRIVATE KEY-----'''
 keywords = ["PRIVATE"]
@@ -223,17 +258,20 @@ exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rule
 # Terraform / Kubernetes / CI/CD Secrets
 ###################################################
 [[rules]]
+id = "terraform-variable-secret"
 name = "Terraform Variable Secret"
 regex = '''(?i)(variable).*(".*(secret|password|token).*)'''
 keywords = ["variable"]
 exclude_paths = ['(^|/)rules\.example\.toml$', '(^|/)internal/rules/default_rules\.toml$']
 
 [[rules]]
+id = "kubernetes-secret-yaml"
 name = "Kubernetes Secret YAML"
 regex = '''(?i)apiVersion: v1\s+kind: Secret'''
 keywords = ["secret"]
 
 [[rules]]
+id = "hardcoded-github-action-value"
 name = "Hardcoded GitHub Action Value"
 regex = '''(?i)(password|token|secret)\s*:\s*["']?[^$"'{\s].{8,}'''
 keywords = ["password", "token", "secret"]
@@ -242,6 +280,7 @@ keywords = ["password", "token", "secret"]
 # High Entropy Secrets (catch unknown patterns)
 ###################################################
 [[rules]]
+id = "high-entropy-string"
 name = "High Entropy String"
 regex = '''(?i)\b[A-Za-z0-9+/]{50,}\b'''
 keywords = ["entropy"]

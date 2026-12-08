@@ -15,6 +15,7 @@ type Config struct {
 }
 
 type Rule struct {
+	ID              string   `toml:"id,omitempty"`
 	Name            string   `toml:"name"`
 	Regex           string   `toml:"regex"`
 	Keywords        []string `toml:"keywords"`
@@ -46,6 +47,9 @@ func loadRules(data []byte) ([]Rule, error) {
 
 	var compiledRules []Rule
 	for _, r := range config.Rules {
+		if r.ID == "" {
+			r.ID = r.Name
+		}
 		if r.Regex == "" {
 			console.Warning(fmt.Sprintf("Skipping rule %q: regex is empty", r.Name))
 			continue
@@ -84,8 +88,6 @@ func (r Rule) ExcludesPath(filePath string) bool {
 	return false
 }
 
-// HasRequiredContext reports whether a line contains at least one configured
-// context keyword. Rules without context keywords remain unrestricted.
 func (r Rule) HasRequiredContext(line string) bool {
 	if len(r.ContextKeywords) == 0 {
 		return true
