@@ -231,6 +231,7 @@ id = "username-password-combo"
 name = "Username + Password Combo"
 regex = '''(?i)(user(name)?|login)[^A-Za-z0-9]{0,10}[A-Za-z0-9._-]{3,30}[^A-Za-z0-9]{1,5}(pass(word)?|pwd)[^A-Za-z0-9]{0,10}[^\s"']{6,100}'''
 keywords = ["password"]
+exclude_paths = ['^(internal/rules/default_rules|rules\.example)\.toml$']
 
 ###################################################
 # Certificate and Cryptographic Material
