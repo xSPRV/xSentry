@@ -108,7 +108,7 @@ cat config.yaml | ./xSentry
 | `-rules` | Path to a custom TOML rules file. | Built-in rules |
 | `-ignore` | Path to the rule ignore file. | `.xSentry-ignore` |
 | `-report-url` | POST findings as JSON to this URL. | `""` |
-| `-format` | Scan output format: `text` or `json`. | `text` |
+| `-format` | Scan output format: `text`, `json`, or `sarif`. | `text` |
 | `-color` | Color output: `auto`, `always`, or `never`. | `auto` |
 
 `-base` cannot be combined with `--scan-history`. The ignore file path and any path supplied with `-rules` are
@@ -269,6 +269,64 @@ steps:
         tar -xvf xSentry.tar.gz
 
         .\xSentry.exe -path="." --scan-history
+```
+
+### SARIF for GitHub code scanning
+
+The [xSentry CI workflow](.github/workflows/status-check.yml) saves an `xsentry-sarif` artifact for completed scans,
+including scans that fail the check because they found a secret. To also publish commit range results to GitHub
+code scanning, enable code scanning and set the repository Actions variable `XSENTRY_UPLOAD_SARIF` to `true`.
+Full history scans and fork pull requests keep their downloadable reports.
+
+Use `-format=sarif` to write a SARIF 2.1.0 report to stdout. Findings include the rule ID and source location.
+Matched credential values are omitted, and progress and diagnostics go to stderr.
+
+```bash
+./xSentry -path=. -base=origin/main -format=sarif > xsentry.sarif
+```
+
+Upload reports from scans of the checked-out revision so GitHub can locate the findings at the correct lines.
+Use PR range scans for annotations and save full-history reports separately, since older line numbers can differ
+from the current files.
+
+This example scans pull requests and uploads the report after exit code 1. The scan step still fails when it finds
+a secret. A scan error does not trigger an upload. See [GitHub's SARIF upload requirements](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file).
+
+```yaml
+name: xSentry code scanning
+on: pull_request
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go build -o xSentry ./cmd/xSentry
+      - name: Scan pull request
+        id: scan
+        env:
+          XSENTRY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          status=0
+          ./xSentry -path=. -base="$XSENTRY_BASE_SHA" -format=sarif > xsentry.sarif || status=$?
+          if [ "$status" -le 1 ] && [ -s xsentry.sarif ]; then
+            echo "report_ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      - name: Upload SARIF
+        if: ${{ !cancelled() && steps.scan.outputs.report_ready == 'true' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: xsentry.sarif
+          category: xsentry-pr
 ```
 
 ### Reporting to Dashboard
