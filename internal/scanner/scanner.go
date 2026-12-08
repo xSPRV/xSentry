@@ -68,6 +68,9 @@ func ScanPatchForCommit(patchString string, loadedRules []rules.Rule, ign *ignor
 				if ign.IsFindingIgnored(rule.Name, currentFile, currentLineNumber, commit) {
 					continue
 				}
+				if !rule.HasRequiredContext(scanLine) {
+					continue
+				}
 
 				matches := rule.CompiledRegex.FindAllStringSubmatch(scanLine, -1)
 				if len(matches) == 0 {

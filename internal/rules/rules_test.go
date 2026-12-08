@@ -43,6 +43,7 @@ func TestLoadDefaultRulesMatchesExample(t *testing.T) {
 		if defaultRule.Name != exampleRule.Name ||
 			defaultRule.Regex != exampleRule.Regex ||
 			!reflect.DeepEqual(defaultRule.Keywords, exampleRule.Keywords) ||
+			!reflect.DeepEqual(defaultRule.ContextKeywords, exampleRule.ContextKeywords) ||
 			defaultRule.Entropy != exampleRule.Entropy ||
 			defaultRule.SecretGroup != exampleRule.SecretGroup ||
 			!reflect.DeepEqual(defaultRule.ExcludePaths, exampleRule.ExcludePaths) {

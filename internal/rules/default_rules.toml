@@ -206,6 +206,10 @@ keywords = ["password"]
 name = "Base64-Encoded 32-byte Key"
 regex = '''(?i)\b[A-Za-z0-9+/]{43}=?\b'''
 keywords = ["key"]
+context_keywords = [
+    "key", "apikey", "token", "secret", "password",
+    "passwd", "passphrase", "credential", "auth", "private",
+]
 entropy = 4.0
 exclude_paths = ['(^|/)go\.sum$']
 
@@ -241,5 +245,9 @@ keywords = ["password", "token", "secret"]
 name = "High Entropy String"
 regex = '''(?i)\b[A-Za-z0-9+/]{50,}\b'''
 keywords = ["entropy"]
+context_keywords = [
+    "key", "apikey", "token", "secret", "password",
+    "passwd", "passphrase", "credential", "auth", "private",
+]
 
 entropy = 4.0
