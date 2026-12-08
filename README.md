@@ -98,7 +98,7 @@ cat config.yaml | ./xSentry
 ### Command Line Flags
 
 | Flag | Description | Default |
-|:--|:--|:--|
+| :-- | :-- | :-- |
 | `-path` | Path to a Git repository. | `""` (read stdin) |
 | `-scan-history` | Scan every commit in repository history. | `false` |
 | `-base` | Base commit/ref for a range scan; requires `-path`. | `""` (disabled) |
@@ -131,14 +131,14 @@ exists, xSentry leaves it unchanged; add `xSentry --scan-staged` to that hook yo
 ### Exit codes
 
 | Code | Meaning |
-|:--:|:--|
+| :--: | :-- |
 | `0` | Scan completed with no findings. |
 | `1` | One or more potential secrets were found. |
 | `2` | The scan could not run or report findings. |
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 ### Rules
 
@@ -200,7 +200,7 @@ finding|<commit-sha>|path/to/file|42|Rule Name|Reason this historical finding is
 
 ---
 
-## 🔄 CI/CD Integration
+## CI/CD Integration
 
 To prevent secrets from being merged, run xSentry as a blocking step in your CI pipeline.
 
@@ -286,6 +286,6 @@ it finds something; the payload contains a `count` and a `findings` array.
 
 See the [xSentry roadmap](ROADMAP.md) for release priorities, detection benchmarks, and future features.
 
-## 🛡️ Security
+## Security
 
 If you find a vulnerability in xSentry itself, please open an issue or contact the maintainers directly.
