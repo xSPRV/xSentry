@@ -98,7 +98,7 @@ func TestGoSumPathExclusion(t *testing.T) {
 
 	// Verify the sample would match the heuristic outside go.sum, so this test
 	// specifically protects the path exclusion rather than the rule itself.
-	configFindings, err := ScanPatch(addedLinePatch("config.txt", "checksum = \""+checksum+"=\""), loadedRules, emptyIgnorer(t))
+	configFindings, err := ScanPatch(addedLinePatch("config.txt", "secret_key = \""+checksum+"=\""), loadedRules, emptyIgnorer(t))
 	if err != nil {
 		t.Fatalf("ScanPatch(config.txt) error = %v", err)
 	}
@@ -106,12 +106,45 @@ func TestGoSumPathExclusion(t *testing.T) {
 		t.Fatalf("ScanPatch(config.txt) findings = %#v, want Base64-Encoded 32-byte Key", configFindings)
 	}
 
-	goSumFindings, err := ScanPatch(addedLinePatch("go.sum", "example.com/module v1.2.3 h1:"+checksum+"="), loadedRules, emptyIgnorer(t))
+	goSumFindings, err := ScanPatch(addedLinePatch("go.sum", "example.com/module secret_key v1.2.3 h1:"+checksum+"="), loadedRules, emptyIgnorer(t))
 	if err != nil {
 		t.Fatalf("ScanPatch(go.sum) error = %v", err)
 	}
 	if hasFindingForRule(goSumFindings, "Base64-Encoded 32-byte Key") {
 		t.Fatalf("ScanPatch(go.sum) findings = %#v, want the base64 rule excluded", goSumFindings)
+	}
+}
+
+func TestEntropyRulesRequireSecretContext(t *testing.T) {
+	loadedRules := loadExampleRules(t)
+	ignorer := emptyIgnorer(t)
+	for _, tc := range []struct {
+		rule  string
+		value string
+	}{
+		{"High Entropy String", highEntropyLongSample()},
+		{"Base64-Encoded 32-byte Key", highEntropyBase64Sample() + "="},
+	} {
+		t.Run(tc.rule, func(t *testing.T) {
+			for _, input := range []struct {
+				label string
+				value string
+				want  bool
+			}{
+				{"API_TOKEN", tc.value, true},
+				{"random_value", tc.value, false},
+				{"API_TOKEN", repeat("A", len(tc.value)), false},
+			} {
+				patch := addedLinePatch("config.txt", fmt.Sprintf("%s = %q", input.label, input.value))
+				findings, err := ScanPatch(patch, loadedRules, ignorer)
+				if err != nil {
+					t.Fatalf("ScanPatch() error = %v", err)
+				}
+				if got := hasFindingForRule(findings, tc.rule); got != input.want {
+					t.Errorf("rule matched %s = %v, want %v", input.label, got, input.want)
+				}
+			}
+		})
 	}
 }
 
@@ -148,7 +181,8 @@ func TestHistoricalFindingAllowlistIsExact(t *testing.T) {
 		{47, awsKeySourceLine(""), "AWS Access Key ID"},
 		{82, awsKeySourceLine(""), "AWS Access Key ID"},
 		{91, joinParts("func ", "TestScanPatchExcludesGoSumFrom", "Base64KeyRule(t *testing.T) {"), "Base64-Encoded 32-byte Key"},
-		{93, `checksum := "` + highEntropyBase64Sample() + `="`, "Base64-Encoded 32-byte Key"},
+		// Keep the synthetic line detectable with the current context filter so this tests the exception.
+		{93, `checksum := "` + highEntropyBase64Sample() + `=" // key fixture`, "Base64-Encoded 32-byte Key"},
 		{121, awsKeySourceLine(""), "AWS Access Key ID"},
 	}
 

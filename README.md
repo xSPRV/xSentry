@@ -147,6 +147,15 @@ xSentry uses its built-in TOML rule set by default. To customize rules, pass a T
 Rules can also exclude file paths from that specific detector with `exclude_paths`. Each entry is a regular expression
 matched against the repository-relative path, with path separators normalized to `/`.
 
+For broad entropy-based rules, optional `context_keywords` can require at least one listed term to appear on the same
+changed line, case-insensitively. This helps avoid flagging unrelated random-looking values while leaving
+provider-specific rules active.
+For example:
+
+```toml
+context_keywords = ["key", "token", "secret", "password", "credential", "auth"]
+```
+
 ```toml
 # Simple Regex Rule
 
@@ -272,6 +281,10 @@ it finds something; the payload contains a `count` and a `findings` array.
 ```
 
 ---
+
+## Roadmap
+
+See the [xSentry roadmap](ROADMAP.md) for release priorities, detection benchmarks, and future features.
 
 ## 🛡️ Security
 

@@ -49,12 +49,12 @@ func TestRuleCorpus(t *testing.T) {
 		{"JWT Token", joinParts("eyJ", repeat("A", 10), ".", repeat("B", 10), ".", repeat("C", 10)), joinParts("eyJ", repeat("A", 10), ".", repeat("B", 10))},
 		{"Hardcoded Password", joinParts("pass", "word=\"", "secret-value\""), joinParts("pass", "word=\"\"")},
 		{"Username + Password Combo", joinParts("user", "name=alice; pass", "word=secret123"), joinParts("user", "name=alice")},
-		{"Base64-Encoded 32-byte Key", joinParts(highEntropyBase64Sample(), "="), joinParts(repeat("A", 43), "=")},
+		{"Base64-Encoded 32-byte Key", `secret_key = "` + highEntropyBase64Sample() + `="`, `checksum = "` + highEntropyBase64Sample() + `="`},
 		{"PKCS8 Private Key", privateKeyHeader("") + " PRIVATE KEY-----", privateKeyHeader("") + " PUBLIC KEY-----"},
 		{"Terraform Variable Secret", joinParts("vari", "able ", "\"db_", "pass", "word", "\" {"), joinParts("vari", "able ", "\"db_", "name", "\" {")},
 		{"Kubernetes Secret YAML", joinParts("apiVersion: v1 ", "kind: Secret"), joinParts("apiVersion: v1 ", "kind: ConfigMap")},
 		{"Hardcoded GitHub Action Value", joinParts("to", "ken: \"", repeat("x", 9), "\""), joinParts("to", "ken: ${{", " secrets.API_TOKEN }}")},
-		{"High Entropy String", highEntropyLongSample(), repeat("A", 52)},
+		{"High Entropy String", `api_token = "` + highEntropyLongSample() + `"`, `random_value = "` + highEntropyLongSample() + `"`},
 	}
 
 	if len(cases) != len(loadedRules) {
@@ -95,6 +95,9 @@ func TestRuleCorpus(t *testing.T) {
 }
 
 func ruleWouldFind(rule rules.Rule, line string) bool {
+	if !rule.HasRequiredContext(line) {
+		return false
+	}
 	for _, match := range rule.CompiledRegex.FindAllStringSubmatch(line, -1) {
 		if rule.Entropy == 0 {
 			return true

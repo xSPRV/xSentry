@@ -15,9 +15,10 @@ type Config struct {
 }
 
 type Rule struct {
-	Name     string   `toml:"name"`
-	Regex    string   `toml:"regex"`
-	Keywords []string `toml:"keywords"`
+	Name            string   `toml:"name"`
+	Regex           string   `toml:"regex"`
+	Keywords        []string `toml:"keywords"`
+	ContextKeywords []string `toml:"context_keywords,omitempty"`
 
 	Entropy      float64  `toml:"entropy,omitempty"`
 	SecretGroup  int      `toml:"secret_group,omitempty"`
@@ -77,6 +78,22 @@ func (r Rule) ExcludesPath(filePath string) bool {
 	filePath = strings.ReplaceAll(filePath, "\\", "/")
 	for _, pattern := range r.CompiledExcludePaths {
 		if pattern.MatchString(filePath) {
+			return true
+		}
+	}
+	return false
+}
+
+// HasRequiredContext reports whether a line contains at least one configured
+// context keyword. Rules without context keywords remain unrestricted.
+func (r Rule) HasRequiredContext(line string) bool {
+	if len(r.ContextKeywords) == 0 {
+		return true
+	}
+
+	line = strings.ToLower(line)
+	for _, keyword := range r.ContextKeywords {
+		if strings.Contains(line, strings.ToLower(keyword)) {
 			return true
 		}
 	}
