@@ -29,6 +29,20 @@ func main() {
 	reportURL := flag.String("report-url", "", "URL to POST JSON findings to")
 	format := flag.String("format", "text", "Scan output format: text, json, or sarif")
 	colorMode := flag.String("color", "auto", "Color output: auto, always, or never")
+	flag.Usage = func() {
+		fmt.Fprintln(flag.CommandLine.Output(), "Usage: xSentry [flags]")
+		flag.PrintDefaults()
+		fmt.Fprint(flag.CommandLine.Output(), `
+Examples:
+  xSentry --scan-staged
+  xSentry -install-hook
+  xSentry -path=. -base=origin/main -head=HEAD
+  xSentry -path=. --scan-history -format=json
+  xSentry -format=json < config.toml
+
+Scan exit codes: 0 clean, 1 findings, 2 error.
+`)
+	}
 	flag.Parse()
 	switch *format {
 	case "text":
