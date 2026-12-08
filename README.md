@@ -15,36 +15,44 @@ scan staged changes before a commit, changes between two commits in CI, the late
 
 ---
 
-## Installation
+## Quickstart
 
-xSentry can be installed via pre-compiled binary, Docker, or by building from source.
-
-### Option 1: Download Binary (Recommended for Local Dev)
-
-Perfect for Python, C#, or Node.js developers who don't have Go installed.
-
-1. Go to the Releases page.
-2. Download the archive for your OS (Windows, macOS, or Linux).
-3. Extract the `xSentry` (or `xSentry.exe`) binary to your project root.
-
-### Option 2: Docker
-
-Use the official Docker image to run xSentry in any CI pipeline without installing dependencies.
+1. Download the archive for your operating system and CPU from [GitHub Releases](https://github.com/xSPRV/xSentry/releases).
+   Choose `arm64` for Apple Silicon or `amd64` for an Intel Mac or standard x86-64 PC. Windows archives are ZIP files.
+2. Extract `xSentry` (or `xSentry.exe` on Windows) into the root of the Git repository you want to scan. Git must be
+   installed for staged and range scans. The binary includes its default rules.
+3. From that repository, stage the files you want to review, then run:
 
 ```bash
-docker pull ghcr.io/xSPRV/xsentry:latest
-docker run --rm -v "$(pwd):/src" ghcr.io/xSPRV/xsentry -path=/src --scan-history
+./xSentry --scan-staged
+```
+
+The scan checks added lines in the Git index. If there are no staged changes, it has nothing to check.
+To run it automatically at commit time, use `./xSentry -install-hook`. Keep the binary in the repository root
+for the installed hook and exclude it from version control. On Windows PowerShell, use `./xSentry.exe` in these commands.
+If the release you downloaded predates staged scanning, use the build-from-source instructions below.
+
+## Other installation options
+
+### Docker
+
+Use the [official xSentry container image](https://github.com/xSPRV/xSentry/pkgs/container/xsentry) to run xSentry
+without installing Go or building it from source.
+
+```bash
+docker pull ghcr.io/xsprv/xsentry:latest
+docker run --rm -v "$(pwd):/src:ro" ghcr.io/xsprv/xsentry:latest -path=/src --scan-history
 ```
 
 This scans the mounted repository's full history. For faster CI checks, use `-base` and `-head` to scan only the
 changes in a push or pull request.
 
-### Option 3: Build from Source (For Go Developers)
+### Build from source
 
 If you have Go 1.27+ installed:
 
 ```bash
-git clone [https://github.com/xSPRV/xSentry.git](https://github.com/xSPRV/xSentry.git)
+git clone https://github.com/xSPRV/xSentry.git
 cd xSentry
 go build -o xSentry ./cmd/xSentry
 ```
@@ -209,33 +217,38 @@ To prevent secrets from being merged, run xSentry as a blocking step in your CI 
 
 The repository workflow scans only the changes in pushes and pull requests. It scans full history on a manual run or weekly schedule. A range scan needs both commits available, so the checkout uses `fetch-depth: 0`.
 
-For a custom GitHub Actions workflow, pass the pull request base and checked-out commit:
+The GitHub and GitLab examples below pin the planned `v1.2.0` release. Use them once that image tag is published
+in the [xSentry container package](https://github.com/xSPRV/xSentry/pkgs/container/xsentry).
+Add this example to a workflow under `.github/workflows/`:
 
 ```yaml
+name: xSentry
+on: pull_request
 jobs:
   xSentry:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/xSPRV/xsentry:latest
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
       - name: Run Scan
         env:
           XSENTRY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           XSENTRY_HEAD_SHA: ${{ github.sha }}
-        run: xSentry -path="." -base="$XSENTRY_BASE_SHA" -head="$XSENTRY_HEAD_SHA"
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            ghcr.io/xsprv/xsentry:v1.2.0 \
+            -path=/src -base="$XSENTRY_BASE_SHA" -head="$XSENTRY_HEAD_SHA"
 ```
 
 ### GitLab CI
 
-Add this to ``.gitlab-ci.yml``:
+Add this to `.gitlab-ci.yml` to scan merge request changes. Use `GIT_DEPTH: "0"` so Git can find the merge base.
+[GitLab runner checkout settings](https://docs.gitlab.com/ci/runners/configure_runners/)
 
 ```yaml
 stages:
@@ -243,32 +256,41 @@ stages:
 
 secret_scan:
   stage: security
-  image: ghcr.io/xSPRV/xsentry:latest
+  image:
+    name: ghcr.io/xsprv/xsentry:v1.2.0
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
-    - xSentry -path="." --scan-history
+    - cd "$CI_PROJECT_DIR"
+    - BASE_SHA="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-$CI_MERGE_REQUEST_DIFF_BASE_SHA}"
+    - xSentry -path=. -base="$BASE_SHA" -head="$CI_COMMIT_SHA"
   allow_failure: false
 ```
 
 ### Azure CI
 
-Azure pipelines often run on Windows agents. Downloading the binary is usually faster than pulling Docker on Windows.
-Add
-this to ``azure-pipelines.yml``:
+On a Windows agent, use a Windows ZIP archive and fetch complete history. This example pins the version to
+`1.2.0`, which supports history scanning. Change the version and architecture together with the archive name.
 
 ```yaml
 # azure-pipelines.yml
 steps:
+  - checkout: self
+    fetchDepth: 0
   - task: PowerShell@2
     displayName: "Install and Run xSentry"
     inputs:
       targetType: 'inline'
       script: |
-        $url = "https://github.com/xSPRV/xSentry/releases/latest/download/xSentry_Windows_x86_64.tar.gz"
-        Invoke-WebRequest -Uri $url -OutFile "xSentry.tar.gz"
-
-        tar -xvf xSentry.tar.gz
-
-        .\xSentry.exe -path="." --scan-history
+        $archive = "xSentry_1.2.0_windows_amd64.zip"
+        $directory = Join-Path $env:AGENT_TEMPDIRECTORY "xsentry"
+        $zip = Join-Path $env:AGENT_TEMPDIRECTORY $archive
+        Invoke-WebRequest -Uri "https://github.com/xSPRV/xSentry/releases/download/v1.1.2/$archive" -OutFile $zip
+        Expand-Archive -Path $zip -DestinationPath $directory -Force
+        & (Join-Path $directory "xSentry.exe") -path="." --scan-history
 ```
 
 ### SARIF for GitHub code scanning
