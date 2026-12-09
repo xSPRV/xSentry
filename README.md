@@ -1,5 +1,7 @@
 # xSentry
 
+![xSentry scans Git changes for exposed secrets](assets/xsentry-banner.png)
+
 xSentry is a cross-platform secret scanner for detecting credentials and other sensitive values in Git changes. It can
 scan staged changes before a commit, changes between two commits in CI, the latest commit, or the full commit history.
 
